@@ -119,16 +119,35 @@
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
+  let _clockMeasureCtx = null;
+  function measureClockTextWidth(text) {
+    if (!text) return 0;
+    if (!_clockMeasureCtx) {
+      const c = document.createElement('canvas');
+      _clockMeasureCtx = c.getContext('2d');
+    }
+    if (_clockMeasureCtx) {
+      _clockMeasureCtx.font = '700 13.5px "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif';
+      return _clockMeasureCtx.measureText(text).width;
+    }
+    return text.length * 7.5;
+  }
+
   function getStandardClockWidth() {
-    if (!diConfig.showDate) {
-      return diConfig.showSeconds ? 100 : 78;
-    }
-    if (!globalDateFormat || globalDateFormat === 'DD-MM-YYYY') {
-      return 196;
-    }
-    const dateLen = (dateEl && dateEl.textContent) ? dateEl.textContent.length : 10;
-    const secAdd = diConfig.showSeconds ? 22 : 0;
-    return Math.max(140, 114 + secAdd + Math.round(dateLen * 8));
+    const timeText = (timeEl && timeEl.textContent && timeEl.textContent !== '--:--')
+      ? timeEl.textContent
+      : (diConfig.timeFormat === '12h' ? '12:00 PM' : '00:00');
+    const secText = diConfig.showSeconds
+      ? ((secEl && secEl.textContent) ? secEl.textContent : '.00')
+      : '';
+    const dateText = diConfig.showDate
+      ? ((dateEl && dateEl.textContent) ? dateEl.textContent : '00-00-0000')
+      : '';
+
+    const timeW = measureClockTextWidth(timeText + secText);
+    const dateW = dateText ? (14 + measureClockTextWidth(dateText)) : 0; // 14px = .di-date margin-left
+    const horizontalPadding = 22; // ~10px left + ~10px right + 2px border
+    return Math.ceil(timeW + dateW + horizontalPadding);
   }
 
   function updateClock() {

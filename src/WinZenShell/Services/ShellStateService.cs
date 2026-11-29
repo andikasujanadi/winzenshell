@@ -466,12 +466,24 @@ public class ShellStateService
     public void ToggleWinZenTaskbar(bool enable)
     {
         _settings.EnableWinZenTaskbar = enable;
+        if (!enable)
+        {
+            if (_settings.OverrideWindowsKey)
+            {
+                _settings.OverrideWindowsKey = false;
+                WinKeyOverrideChanged?.Invoke(false);
+            }
+            if (string.Equals(_settings.DynamicIsland.Placement, "taskbar", StringComparison.OrdinalIgnoreCase))
+            {
+                _settings.DynamicIsland.Placement = "top-center";
+            }
+        }
         SaveSettings();
 
         TaskbarVisibilityRequested?.Invoke(enable);
         SyncTaskbarAndWorkArea();
 
-        _statusBanner = enable ? "Taskbar enabled" : "Taskbar disabled";
+        _statusBanner = enable ? "Taskbar enabled" : "Taskbar disabled (Windows key override disabled)";
         BroadcastState();
     }
 
@@ -577,6 +589,15 @@ public class ShellStateService
 
     public void UpdateOverrideWindowsKey(bool enabled)
     {
+        if (enabled && !_settings.EnableWinZenTaskbar)
+        {
+            _settings.OverrideWindowsKey = false;
+            SaveSettings();
+            _statusBanner = "Enable WinZenShell Taskbar to override Windows key";
+            WinKeyOverrideChanged?.Invoke(false);
+            BroadcastState();
+            return;
+        }
         _settings.OverrideWindowsKey = enabled;
         SaveSettings();
         _statusBanner = enabled ? "Windows key opens App Launcher" : "Windows key restored";
@@ -1206,7 +1227,11 @@ public class ShellStateService
 
     public void UpdateDynamicIslandConfig(bool enabled, string placement, string slot, string timeFormat, bool showSeconds, bool showDate, bool enableAnimation = true, bool reserveWorkArea = true, bool enableMusicIsland = true, bool? pinLyrics = null, bool? widePill = null)
     {
-        if (string.Equals(_settings.DockEdge, "Top", StringComparison.OrdinalIgnoreCase) && placement == "top-center")
+        if (!_settings.EnableWinZenTaskbar && string.Equals(placement, "taskbar", StringComparison.OrdinalIgnoreCase))
+        {
+            placement = "top-center";
+        }
+        else if (_settings.EnableWinZenTaskbar && string.Equals(_settings.DockEdge, "Top", StringComparison.OrdinalIgnoreCase) && placement == "top-center")
         {
             placement = "taskbar";
         }
@@ -1254,8 +1279,9 @@ public class ShellStateService
         IntPtr dynamicIslandHwnd = GetDynamicIslandHwnd?.Invoke() ?? IntPtr.Zero;
         int topReservedWorkAreaPx = (_settings.DynamicIsland.Enabled &&
                                      _settings.DynamicIsland.ReserveWorkArea &&
-                                     string.Equals(_settings.DynamicIsland.Placement, "top-center", StringComparison.OrdinalIgnoreCase) &&
-                                     !string.Equals(_settings.DockEdge, "Top", StringComparison.OrdinalIgnoreCase))
+                                     (!_settings.EnableWinZenTaskbar ||
+                                      (string.Equals(_settings.DynamicIsland.Placement, "top-center", StringComparison.OrdinalIgnoreCase) &&
+                                       !string.Equals(_settings.DockEdge, "Top", StringComparison.OrdinalIgnoreCase))))
             ? 44
             : 0;
 

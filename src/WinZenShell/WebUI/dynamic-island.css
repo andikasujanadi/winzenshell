@@ -87,7 +87,7 @@ html, body {
   background: #000000 !important; /* Pitch black strictly */
   color: #ffffff;
   width: var(--di-collapsed-width, 78px);
-  min-width: 66px;
+  min-width: 54px;
   max-width: none;
   height: var(--di-collapsed-height, 30px);
   padding: 0;
@@ -194,7 +194,7 @@ html, body {
   width: var(--di-collapsed-width, 68px);
   height: 28px;
   flex-shrink: 0;
-  padding: 0 10px;
+  padding: 0 6px;
   box-sizing: border-box;
 }
 
@@ -612,7 +612,7 @@ html, body {
   font-size: 13.5px;
   font-weight: 700;
   color: #ffffff;
-  margin-left: 20px;
+  margin-left: 14px;
   letter-spacing: 0.2px;
   font-variant-numeric: tabular-nums;
 }
@@ -827,7 +827,7 @@ html, body {
   justify-content: space-between;
   width: 100%;
   height: 100%;
-  padding: 0 10px;
+  padding: 0 6px;
   box-sizing: border-box;
 }
 
@@ -851,7 +851,7 @@ html, body {
   color: #ffffff !important;
   height: 30px;
   width: 68px;
-  padding: 0 10px;
+  padding: 0 6px;
   border-radius: 15px;
   border: 1px solid #292929;
   box-shadow: none !important;

@@ -924,28 +924,42 @@ function initSettingsPage() {
     if (stateDiPinLyrics) stateDiPinLyrics.textContent = toggleDiPinLyrics && toggleDiPinLyrics.checked ? 'On' : 'Off';
     if (stateDiWidePill) stateDiWidePill.textContent = toggleDiWidePill && toggleDiWidePill.checked ? 'On' : 'Off';
 
+    const taskbarEnabled = toggleWinZenTaskbar ? toggleWinZenTaskbar.checked : true;
+    const lockToTaskbar = isDockTop && taskbarEnabled;
+
     if (selectDiPlacement) {
       const topCenterOpt = selectDiPlacement.querySelector('option[value="top-center"]');
+      const taskbarOpt = selectDiPlacement.querySelector('option[value="taskbar"]');
       if (topCenterOpt) {
-        topCenterOpt.disabled = isDockTop;
-        if (isDockTop && selectDiPlacement.value === 'top-center') {
+        topCenterOpt.disabled = lockToTaskbar;
+        if (lockToTaskbar && selectDiPlacement.value === 'top-center') {
           selectDiPlacement.value = 'taskbar';
+        }
+      }
+      if (taskbarOpt) {
+        taskbarOpt.disabled = !taskbarEnabled;
+        if (!taskbarEnabled && selectDiPlacement.value === 'taskbar') {
+          selectDiPlacement.value = 'top-center';
         }
       }
       if (selectShellDiPlacement) {
         const shellTopCenterOpt = selectShellDiPlacement.querySelector('option[value="top-center"]');
-        if (shellTopCenterOpt) shellTopCenterOpt.disabled = isDockTop;
+        const shellTaskbarOpt = selectShellDiPlacement.querySelector('option[value="taskbar"]');
+        if (shellTopCenterOpt) shellTopCenterOpt.disabled = lockToTaskbar;
+        if (shellTaskbarOpt) shellTaskbarOpt.disabled = !taskbarEnabled;
         selectShellDiPlacement.value = selectDiPlacement.value;
       }
     }
     if (subtextDiPlacement) {
-      subtextDiPlacement.textContent = isDockTop
-        ? 'Taskbar is at the top of the screen. Dynamic Island is docked inside the taskbar.'
-        : 'Place inside the taskbar or floating at top center';
+      subtextDiPlacement.textContent = !taskbarEnabled
+        ? 'Taskbar is disabled. Dynamic Island is floating at top center.'
+        : (isDockTop
+          ? 'Taskbar is at the top of the screen. Dynamic Island is docked inside the taskbar.'
+          : 'Place inside the taskbar or floating at top center');
     }
 
     if (rowDiReserveWorkArea) {
-      rowDiReserveWorkArea.style.display = (isEnabled && selectDiPlacement && selectDiPlacement.value === 'top-center' && !isDockTop) ? 'flex' : 'none';
+      rowDiReserveWorkArea.style.display = (isEnabled && selectDiPlacement && selectDiPlacement.value === 'top-center' && !lockToTaskbar) ? 'flex' : 'none';
     }
 
     if (rowDiSlot) {
@@ -1353,8 +1367,12 @@ function initSettingsPage() {
         if (stateLauncherShowSteam) stateLauncherShowSteam.textContent = ss ? 'On' : 'Off';
       }
       if (toggleLauncherOverrideWinKey) {
-        const ov = !!s.overrideWindowsKey;
+        const taskbarOn = s.enableWinZenTaskbar !== false;
+        const ov = taskbarOn && !!s.overrideWindowsKey;
         toggleLauncherOverrideWinKey.checked = ov;
+        toggleLauncherOverrideWinKey.disabled = !taskbarOn;
+        const row = toggleLauncherOverrideWinKey.closest('.setting-subrow');
+        if (row) row.style.opacity = taskbarOn ? '1' : '0.5';
         if (stateLauncherOverrideWinKey) stateLauncherOverrideWinKey.textContent = ov ? 'On' : 'Off';
       }
 

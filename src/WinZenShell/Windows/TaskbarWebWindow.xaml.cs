@@ -137,6 +137,7 @@ public partial class TaskbarWebWindow : Window
         };
         _lastDockEdge = _shellState.Settings.DockEdge;
         _metricsTimer.Tick += (_, _) => BroadcastMetrics();
+        _metricsTimer.Start();
 
         _fullscreenTimer = new DispatcherTimer
         {
@@ -902,6 +903,7 @@ public partial class TaskbarWebWindow : Window
             }
             else
             {
+                CloseAllFlyouts();
                 Hide();
             }
         });

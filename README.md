@@ -5,7 +5,7 @@
 [![Platform: Windows 11](https://img.shields.io/badge/Platform-Windows%2011%20(64--bit)-0078D4?logo=windows11&logoColor=white)](https://microsoft.com/windows)
 [![Runtime: .NET 10](https://img.shields.io/badge/Runtime-.NET%2010%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Frontend: WebView2](https://img.shields.io/badge/Frontend-WebView2%20%7C%20Web%20Components-008080?logo=microsoftedge&logoColor=white)](https://developer.microsoft.com/microsoft-edge/webview2/)
-[![Release: v0.5.4](https://img.shields.io/badge/Release-v0.5.4-0078D4)](README.md#changelog)
+[![Release: v0.5.5](https://img.shields.io/badge/Release-v0.5.5-0078D4)](README.md#changelog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **WinZenShell** is a customizable, lightweight Windows 11 taskbar and widget studio.  
@@ -16,8 +16,8 @@ It pairs a modern web interface (HTML, CSS, and JavaScript) with a fast native W
 ---
 
 > [!IMPORTANT]
-> **Release Notice (`v0.5.4`)**:  
-> WinZenShell v0.5.4 introduces a native **Windows 11 `Shell_NotifyIcon` Tray Hook (`WinZenTrayHook.dll`)** so right-clicking system tray icons opens each app's real native context menu (while `Shift + Right-click` opens WinZenShell's enhanced menu with **Open file location** and **Restart app**).
+> **Release Notice (`v0.5.5`)**:  
+> WinZenShell v0.5.5 adds **Standalone Dynamic Island Mode** (disable the custom taskbar while keeping the Dynamic Island active on top-center, with Windows key override and Inside Taskbar placement automatically disabled), keeps the **System Tray Overflow flyout open** when right-clicking tray icons, and tightens **small Dynamic Island pill horizontal padding** for clock, date, and music pills.
 
 ---
 
@@ -204,6 +204,15 @@ window.winzen.shell.onMetricsUpdate((metrics) => {
 ---
 
 ## Changelog
+
+### v0.5.5 (2026-11-29)
+* **Standalone Dynamic Island Mode (`ShellStateService` + `TaskbarWebWindow` + `settings.js`)**:
+  * Users can now disable the WinZenShell taskbar while keeping the **Dynamic Island** enabled on top-center (with the native Windows 11 taskbar automatically restored and **Windows Key Override** disabled while the custom taskbar is off).
+  * Fixed standalone Dynamic Island window activation, hover, and pointer interactions when the taskbar is disabled, and disabled the **Inside Taskbar** Dynamic Island placement option whenever the taskbar is disabled.
+* **System Tray Overflow Flyout Right-Click Fix**:
+  * Kept the System Tray Overflow flyout open when right-clicking a tray icon so WinZenShell's enhanced context menu stays visible above the flyout.
+* **Dynamic Island Pill Sizing & Padding Refinements**:
+  * Tightened horizontal padding on the small/collapsed clock, date, and music pills (`getStandardClockWidth()` text measurement + `6px` small music pill padding) while preserving the `22px` horizontal padding on the expanded Dynamic Island cards.
 
 ### v0.5.4 (2026-11-28)
 * **Native Windows 11 System Tray Right-Click Menus (`WinZenTrayHook.dll` + `TrayHookBridge`)**:

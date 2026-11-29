@@ -176,8 +176,8 @@ public partial class App : System.Windows.Application
                 _shellStateService.DynamicIslandVisibilityChanged += UpdateDynamicIslandVisibility;
                 _winKeyHookService = new WinKeyHookService();
                 _winKeyHookService.WinKeySoloPressed += () => Dispatcher.BeginInvoke(() => _taskbarWindow?.ToggleAppLauncherFromWinKey());
-                _shellStateService.WinKeyOverrideChanged += enabled => Dispatcher.BeginInvoke(() => _winKeyHookService?.SetEnabled(enabled));
-                _winKeyHookService.SetEnabled(_shellStateService.Settings.OverrideWindowsKey);
+                _shellStateService.WinKeyOverrideChanged += enabled => Dispatcher.BeginInvoke(() => _winKeyHookService?.SetEnabled(enabled && _shellStateService.Settings.EnableWinZenTaskbar));
+                _winKeyHookService.SetEnabled(_shellStateService.Settings.OverrideWindowsKey && _shellStateService.Settings.EnableWinZenTaskbar);
                 System.IO.File.AppendAllText(logPath, $"[{DateTime.Now}] SyncTaskbarAndWorkArea...\n");
                 _shellStateService.SyncTaskbarAndWorkArea();
                 if (_shellStateService.Settings.HideNativeTaskbar)
@@ -451,8 +451,9 @@ public partial class App : System.Windows.Application
                 var di = _shellStateService.Settings.DynamicIsland;
                 bool isDiEnabled = di != null && di.Enabled;
                 bool shouldShowStandalone = isDiEnabled && di != null &&
-                    string.Equals(di.Placement, "top-center", StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(_shellStateService.Settings.DockEdge, "Top", StringComparison.OrdinalIgnoreCase);
+                    (!_shellStateService.Settings.EnableWinZenTaskbar ||
+                     (string.Equals(di.Placement, "top-center", StringComparison.OrdinalIgnoreCase) &&
+                      !string.Equals(_shellStateService.Settings.DockEdge, "Top", StringComparison.OrdinalIgnoreCase)));
 
                 if (isDiEnabled)
                 {
